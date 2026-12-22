@@ -1,0 +1,20 @@
+name: kapsa
+
+services:
+  kapsa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kapsa:local
+    container_name: kapsa
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      KAPSA_DB_PATH: /data/kapsa.db
+      KAPSA_ENV_PATH: /data/.env
+    volumes:
+      - kapsa-data:/data
+    restart: unless-stopped
+
+volumes:
+  kapsa-data:

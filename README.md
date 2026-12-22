@@ -2,7 +2,7 @@
 
 Локальное веб-приложение для возвращения к чешскому языку после перерыва: читаешь чешские тексты, кликаешь по словам, собираешь слова и фразы в личный карман и видишь прогресс. Всё работает на твоём компьютере, без регистрации и телеметрии.
 
-**Версия:** 1.0.1 · **Репозиторий:** https://github.com/sylkapavel/kapsa-czech-language-reader
+**Версия:** 1.1.0 · **Репозиторий:** https://github.com/sylkapavel/kapsa-czech-language-reader
 
 ## Что уже умеет
 
@@ -44,6 +44,33 @@ cd ..
 ```
 
 Модель UDPipe `czech-pdt-ud-2.5-191206.udpipe` (53 МБ) не хранится в Git: `scripts\fetch_model.py` скачивает её с LINDAT (запасной источник — снимок Wayback Machine), проверяет SHA-1 и кладёт в `backend\data\`. Словарь FreeDict уже лежит в `backend\data\freedict\ces-rus.tei` и импортируется в SQLite автоматически при первом запуске.
+
+## Запуск в Docker
+
+Нужен установленный Docker Desktop (Windows + WSL2) или Docker Engine с плагином Compose. Модель UDPipe скачивается автоматически при сборке образа — вручную класть её в `backend\data` для Docker не нужно.
+
+```powershell
+docker compose up -d --build
+```
+
+Либо запусти `start-docker.bat` — он соберёт образ, поднимет контейнер и откроет браузер. Приложение будет доступно на `http://127.0.0.1:8000` (порт проброшен только на localhost).
+
+- **Данные:** SQLite и ключи LLM хранятся в volume `kapsa_kapsa-data` (`/data/kapsa.db` и `/data/.env`) и переживают пересборку и перезапуск. В образ они не попадают.
+- **Управление:** `docker compose logs -f kapsa` — логи; `docker compose down` — остановить (volume с данными сохраняется); `git pull` + `docker compose up -d --build` — обновить; `docker compose down -v` — удалить и контейнер, и данные.
+- **Автозапуск после перезагрузки:** в Docker Desktop включи «Start Docker Desktop when you sign in» (Settings → General). Контейнер с `restart: unless-stopped` поднимется сам после входа в Windows и старта Docker Desktop; если контейнер был остановлен вручную через `docker compose stop`, он не запустится до `docker compose start kapsa`.
+- **Порт:** если 8000 занят (например, запущен нативный `start.bat`), останови его или поменяй левую часть порта в `docker-compose.yml`.
+- **Перенос существующих данных** из нативного запуска (по желанию):
+
+```powershell
+docker compose up -d --build
+docker compose stop kapsa
+docker cp backend/data/kapsa.db kapsa:/data/kapsa.db
+if (Test-Path .env) { docker cp .env kapsa:/data/.env }
+docker compose run --rm --user root --entrypoint chown kapsa -R kapsa:kapsa /data
+docker compose start kapsa
+```
+
+Озвучка по-прежнему работает через браузер (Web Speech API); для «Что почитать» и LLM контейнеру нужен интернет.
 
 ## LLM: перевод по контексту и фразы
 
@@ -125,6 +152,10 @@ $env:PATH="$env:USERPROFILE\.local\nodejs;$env:PATH"; cd frontend; npm run build
 
 ```
 start.bat                 запуск приложения (проверки, сборка при необходимости, uvicorn)
+start-docker.bat          сборка и запуск в Docker + открытие браузера
+Dockerfile                многоступенчатая сборка образа (Node + Python) и загрузка модели
+docker-compose.yml        сервис kapsa, порт 127.0.0.1:8000, volume kapsa-data -> /data
+.dockerignore             исключения из контекста сборки
 README.md
 backend/
   app/
