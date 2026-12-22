@@ -2,7 +2,7 @@
 
 Локальное веб-приложение для возвращения к чешскому языку после перерыва: читаешь чешские тексты, кликаешь по словам, собираешь слова и фразы в личный карман и видишь прогресс. Всё работает на твоём компьютере, без регистрации и телеметрии.
 
-**Версия:** 1.0.0 · **Репозиторий:** https://github.com/sylkapavel/kapsa-czech-language-reader
+**Версия:** 1.0.1 · **Репозиторий:** https://github.com/sylkapavel/kapsa-czech-language-reader
 
 ## Что уже умеет
 
@@ -35,6 +35,7 @@
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.venv\Scripts\python.exe scripts\fetch_model.py
 
 cd frontend
 npm install
@@ -42,7 +43,7 @@ npm run build
 cd ..
 ```
 
-Модель UDPipe `czech-pdt-ud-2.5-191206.udpipe` должна лежать в `backend\data\`. Словарь FreeDict уже лежит в `backend\data\freedict\ces-rus.tei` и импортируется в SQLite автоматически при первом запуске.
+Модель UDPipe `czech-pdt-ud-2.5-191206.udpipe` (53 МБ) не хранится в Git: `scripts\fetch_model.py` скачивает её с LINDAT (запасной источник — снимок Wayback Machine), проверяет SHA-1 и кладёт в `backend\data\`. Словарь FreeDict уже лежит в `backend\data\freedict\ces-rus.tei` и импортируется в SQLite автоматически при первом запуске.
 
 ## LLM: перевод по контексту и фразы
 
@@ -101,6 +102,7 @@ cd ..
 
 ## Скрипты
 
+- `scripts/fetch_model.py` — скачать модель UDPipe 2 в `backend/data` с проверкой SHA-1 (`--force` для перезагрузки, `--check` для проверки, `--dest` для другого пути).
 - `scripts/import_freedict.py` — импорт/переимпорт словаря FreeDict ces-rus в SQLite (`--force` для повторного импорта).
 - `scripts/seed_texts.py` — добавить стартовые тексты в существующую библиотеку.
 - `scripts/recompute_comprehension.py` — пересчитать понятность и число незнакомых слов у уже дочитанных текстов по актуальному правилу.
@@ -142,7 +144,7 @@ backend/
 frontend/
   src/                    React-приложение (страницы, компоненты, api, tts)
   dist/                   собранный фронтенд (раздаётся FastAPI)
-scripts/                  импорт словаря и стартовых текстов
+scripts/                  загрузка модели, импорт словаря, стартовые тексты, пересчёт понятности
 ```
 
 ## Известные ограничения

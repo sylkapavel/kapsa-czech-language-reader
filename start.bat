@@ -18,7 +18,7 @@ if not exist ".venv\Scripts\python.exe" (
 
 if not exist "backend\data\czech-pdt-ud-2.5-191206.udpipe" (
   echo [!] UDPipe model not found: backend\data\czech-pdt-ud-2.5-191206.udpipe
-  echo     Put the Czech PDT model into backend\data first.
+  echo     Run: .venv\Scripts\python.exe scripts\fetch_model.py
   pause
   exit /b 1
 )

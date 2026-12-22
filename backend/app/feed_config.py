@@ -14,7 +14,7 @@ MIN_ARTICLE_CHARS = 300
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36 Kapsa/1.0.0"
+    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36 Kapsa/1.0.1"
 )
 
 DISCOVER_TOPICS: dict[str, dict[str, object]] = {

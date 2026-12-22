@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from . import api, db, dictionary, seed
 
 APP_NAME = "Kapsa"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_URL = os.environ.get("KAPSA_URL") or "http://127.0.0.1:8000"
 DIST_DIR = db.BACKEND_DIR.parent / "frontend" / "dist"
 

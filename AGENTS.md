@@ -20,7 +20,7 @@
 - Never edit `AGENTS.md` without asking (this update authorized 2026-12-22).
 - Never read `node_modules`, `package-lock.json`, `dist/`, `.git/`, `.env`; don't touch the user's `kapsa.db` outside normal app/script behavior.
 - Never run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`). Commit/tag only when the user asks.
-- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo `sylkapavel/kapsa-czech-language-reader`, branch `main`, latest release tag `v1.0.0`; later fixes may be uncommitted.
+- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo `sylkapavel/kapsa-czech-language-reader`, branch `main`, latest release tag `v1.0.1`; later fixes may be uncommitted.
 - Stop after 2–3 failed attempts to fix a build/type error, explain and ask. Before finishing, ensure no TS/syntax errors and no unused imports; remove dead code only if truly unused.
 
 ## Environment & Commands
@@ -53,7 +53,7 @@ scripts/        import_freedict.py, seed_texts.py, recompute_comprehension.py
 - Dictionary: FreeDict ces-rus 2026.12.07 (~13,736 entries) in `backend/data/freedict/` (license `COPYING`), auto-imported when `dictionary` is empty; stress marks stripped, reflexive fallback (`dívat`→`dívat se`). Missing frequent words (`na`, `do`, `v`, `o`, `se`, …) are covered by LLM.
 - Starter texts: 3 texts in `backend/data/seed_texts.json`; auto-seeded only when library is empty; `scripts/seed_texts.py` adds missing ones to an existing library.
 
-## Features & Screens (v1.0.0)
+## Features & Screens (v1.0.1)
 Tabs: **Библиотека · Что почитать · Карман · Прогресс · Настройки**. Routes: `#/library`, `#/reader/<id>`, `#/discover`, `#/pocket`, `#/progress`, `#/settings`.
 - **Библиотека:** add paste / `.txt` / URL (trafilatura), list with status, `% незнакомых`, progress, delete. **Читалка:** click word → card (lemma, morphology, LLM context translation/other meanings/note, FreeDict, TTS, pocket controls); selection → translate/speak/add phrase; word statuses legend; whole-text TTS; finish button; phrase modal; pocket status sync.
 - **Карман:** words/phrases with translation, note, context, source link; search; filter «Все/Учу/Знаю»; status toggle; inline edit; delete confirm.
