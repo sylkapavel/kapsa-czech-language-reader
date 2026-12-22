@@ -28,24 +28,24 @@ function SummaryCard({
   hint: string
 }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200/80 sm:p-5">
-      <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
-        <Icon className="size-4 shrink-0 text-[#11457e]" strokeWidth={1.9} />
+    <div className="rounded-2xl bg-white dark:bg-stone-900 p-4 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:p-5">
+      <div className="flex items-center gap-2 text-xs font-medium text-stone-500 dark:text-stone-400">
+        <Icon className="size-4 shrink-0 text-[#11457e] dark:text-sky-300" strokeWidth={1.9} />
         <span>{label}</span>
       </div>
-      <p className="mt-2.5 text-3xl font-semibold tabular-nums tracking-tight text-stone-900">{value}</p>
-      <p className="mt-1 text-xs leading-relaxed text-stone-500">{hint}</p>
+      <p className="mt-2.5 text-3xl font-semibold tabular-nums tracking-tight text-stone-900 dark:text-stone-100">{value}</p>
+      <p className="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">{hint}</p>
     </div>
   )
 }
 
 function heatColor(count: number, future: boolean): string {
-  if (future) return 'bg-stone-50'
-  if (count <= 0) return 'bg-stone-100'
-  if (count === 1) return 'bg-emerald-200'
-  if (count <= 3) return 'bg-emerald-400'
-  if (count <= 6) return 'bg-emerald-500'
-  return 'bg-emerald-700'
+  if (future) return 'bg-stone-50 dark:bg-stone-800/40'
+  if (count <= 0) return 'bg-stone-100 dark:bg-stone-800'
+  if (count === 1) return 'bg-emerald-200 dark:bg-emerald-900'
+  if (count <= 3) return 'bg-emerald-400 dark:bg-emerald-700'
+  if (count <= 6) return 'bg-emerald-500 dark:bg-emerald-500'
+  return 'bg-emerald-700 dark:bg-emerald-300'
 }
 
 function dayTooltip(day: ProgressDay, future: boolean): string {
@@ -63,7 +63,7 @@ function ActivityHeatmap({ activity }: { activity: ProgressActivity }) {
           {weekdayLabels.map((label, index) => (
             <span
               key={index}
-              className="flex h-3.5 w-5 items-center text-[10px] leading-none text-stone-400 sm:h-4"
+              className="flex h-3.5 w-5 items-center text-[10px] leading-none text-stone-400 dark:text-stone-500 sm:h-4"
             >
               {label}
             </span>
@@ -86,7 +86,7 @@ function ActivityHeatmap({ activity }: { activity: ProgressActivity }) {
           })}
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-stone-500">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-stone-500 dark:text-stone-400">
         <span>
           12 недель · {formatDate(activity.start)} — {formatDate(activity.today)}
         </span>
@@ -101,7 +101,7 @@ function ActivityHeatmap({ activity }: { activity: ProgressActivity }) {
           больше
         </span>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-stone-500">
+      <p className="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
         Учебный день — есть перевод слова или фразы, добавление слова в карман, отметка «знаю» или
         дочитанный текст. Открытие текста и снятие отметки «знаю» активность не увеличивают.
       </p>
@@ -113,7 +113,7 @@ function VocabularyChart({ vocabulary }: { vocabulary: ProgressVocabulary }) {
   const points = vocabulary.series
   if (points.length === 0) {
     return (
-      <div className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-4 py-5 text-sm leading-relaxed text-stone-500">
+      <div className="mt-4 rounded-xl border border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-800/50 px-4 py-5 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
         Добавь первое слово в карман — здесь появится кривая роста словаря: сколько слов когда-либо
         попало в карман и сколько из них ты отмечал знакомыми.
       </div>
@@ -147,15 +147,15 @@ function VocabularyChart({ vocabulary }: { vocabulary: ProgressVocabulary }) {
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-stone-600">
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-stone-600 dark:text-stone-300">
         <span className="inline-flex items-center gap-2">
-          <span className="h-0.5 w-4 rounded bg-[#11457e]" />
-          Добавлено в карман: <span className="font-semibold tabular-nums text-stone-900">{vocabulary.total_added}</span>
+          <span className="h-0.5 w-4 rounded bg-[#11457e] dark:bg-sky-400" />
+          Добавлено в карман: <span className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{vocabulary.total_added}</span>
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="h-0.5 w-4 rounded bg-emerald-600" />
+          <span className="h-0.5 w-4 rounded bg-emerald-600 dark:bg-emerald-400" />
           Когда-либо отмечено «знаю»:{' '}
-          <span className="font-semibold tabular-nums text-stone-900">{vocabulary.total_known_ever}</span>
+          <span className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{vocabulary.total_known_ever}</span>
         </span>
       </div>
       <svg
@@ -166,33 +166,80 @@ function VocabularyChart({ vocabulary }: { vocabulary: ProgressVocabulary }) {
       >
         {ticks.map((tick) => (
           <g key={tick}>
-            <line x1={left} y1={yAt(tick)} x2={width - right} y2={yAt(tick)} stroke="#e7e5e4" strokeWidth="1" />
-            <text x={left - 8} y={yAt(tick) + 3.5} textAnchor="end" fontSize="10" fill="#a8a29e">
+            <line
+              x1={left}
+              y1={yAt(tick)}
+              x2={width - right}
+              y2={yAt(tick)}
+              strokeWidth="1"
+              className="stroke-stone-200 dark:stroke-stone-700"
+            />
+            <text
+              x={left - 8}
+              y={yAt(tick) + 3.5}
+              textAnchor="end"
+              fontSize="10"
+              className="fill-stone-400 dark:fill-stone-500"
+            >
               {tick}
             </text>
           </g>
         ))}
-        {areaPath && <path d={areaPath} fill="#11457e" opacity="0.06" />}
-        <path d={addedPath} fill="none" stroke="#11457e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={knownPath} fill="none" stroke="#059669" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx={xAt(points.length - 1)} cy={yAt(last.added)} r="4" fill="#ffffff" stroke="#11457e" strokeWidth="2.5" />
-        <circle cx={xAt(points.length - 1)} cy={yAt(last.known)} r="4" fill="#ffffff" stroke="#059669" strokeWidth="2.5" />
+        {areaPath && (
+          <path d={areaPath} className="fill-[#11457e] opacity-[0.06] dark:fill-sky-400 dark:opacity-10" />
+        )}
+        <path
+          d={addedPath}
+          fill="none"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          className="stroke-[#11457e] dark:stroke-sky-400"
+        />
+        <path
+          d={knownPath}
+          fill="none"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          className="stroke-emerald-600 dark:stroke-emerald-400"
+        />
+        <circle
+          cx={xAt(points.length - 1)}
+          cy={yAt(last.added)}
+          r="4"
+          strokeWidth="2.5"
+          className="fill-white stroke-[#11457e] dark:fill-stone-900 dark:stroke-sky-400"
+        />
+        <circle
+          cx={xAt(points.length - 1)}
+          cy={yAt(last.known)}
+          r="4"
+          strokeWidth="2.5"
+          className="fill-white stroke-emerald-600 dark:fill-stone-900 dark:stroke-emerald-400"
+        />
         <text
           x={xAt(0)}
           y={height - 8}
           textAnchor={points.length === 1 ? 'middle' : 'start'}
           fontSize="10"
-          fill="#a8a29e"
+          className="fill-stone-400 dark:fill-stone-500"
         >
           {shortDate(points[0].date)}
         </text>
         {points.length > 1 && (
-          <text x={xAt(points.length - 1)} y={height - 8} textAnchor="end" fontSize="10" fill="#a8a29e">
+          <text
+            x={xAt(points.length - 1)}
+            y={height - 8}
+            textAnchor="end"
+            fontSize="10"
+            className="fill-stone-400 dark:fill-stone-500"
+          >
             {shortDate(points[points.length - 1].date)}
           </text>
         )}
       </svg>
-      <p className="mt-2 text-xs leading-relaxed text-stone-500">
+      <p className="mt-2 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
         Кривая накопительная: каждое слово учитывается один раз. Если снять отметку «знаю», слово
         пропадёт из текущего счётчика «знаю», но останется на зелёной кривой — она показывает слова,
         которые ты когда-либо отмечал знакомыми.
@@ -204,8 +251,8 @@ function VocabularyChart({ vocabulary }: { vocabulary: ProgressVocabulary }) {
 function CardHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div>
-      <h2 className="text-sm font-semibold text-stone-900">{title}</h2>
-      <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{subtitle}</p>
+      <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">{title}</h2>
+      <p className="mt-0.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">{subtitle}</p>
     </div>
   )
 }
@@ -245,13 +292,13 @@ export function ProgressPage() {
       />
 
       {loadError ? (
-        <section className="rounded-2xl bg-red-50 px-5 py-5 ring-1 ring-red-100">
-          <p className="text-sm font-medium text-red-800">Не удалось загрузить прогресс</p>
-          <p className="mt-1 text-sm leading-relaxed text-red-700">{loadError}</p>
+        <section className="rounded-2xl bg-red-50 dark:bg-red-950/40 px-5 py-5 ring-1 ring-red-100 dark:ring-red-900/70">
+          <p className="text-sm font-medium text-red-800 dark:text-red-300">Не удалось загрузить прогресс</p>
+          <p className="mt-1 text-sm leading-relaxed text-red-700 dark:text-red-300">{loadError}</p>
           <button
             type="button"
             onClick={retry}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200 transition-colors hover:bg-red-100"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white dark:bg-stone-900 px-3.5 py-2 text-sm font-medium text-red-700 dark:text-red-300 ring-1 ring-red-200 dark:ring-red-900/70 transition-colors hover:bg-red-100 dark:hover:bg-red-950/60"
           >
             <RefreshCw className="size-4" />
             Повторить
@@ -261,11 +308,11 @@ export function ProgressPage() {
         <div className="space-y-4" aria-hidden="true">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((n) => (
-              <div key={n} className="h-[112px] animate-pulse rounded-2xl bg-white ring-1 ring-stone-200/80" />
+              <div key={n} className="h-[112px] animate-pulse rounded-2xl bg-white dark:bg-stone-900 ring-1 ring-stone-200/80 dark:ring-stone-800" />
             ))}
           </div>
-          <div className="h-[220px] animate-pulse rounded-2xl bg-white ring-1 ring-stone-200/80" />
-          <div className="h-[320px] animate-pulse rounded-2xl bg-white ring-1 ring-stone-200/80" />
+          <div className="h-[220px] animate-pulse rounded-2xl bg-white dark:bg-stone-900 ring-1 ring-stone-200/80 dark:ring-stone-800" />
+          <div className="h-[320px] animate-pulse rounded-2xl bg-white dark:bg-stone-900 ring-1 ring-stone-200/80 dark:ring-stone-800" />
         </div>
       ) : (
         <div className="space-y-4">
@@ -296,7 +343,7 @@ export function ProgressPage() {
             />
           </div>
 
-          <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80 sm:p-6">
+          <section className="rounded-2xl bg-white dark:bg-stone-900 p-5 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:p-6">
             <CardHeader
               title="Активность за 12 недель"
               subtitle="Каждая клетка — день; цвет тем насыщеннее, чем больше учебных событий."
@@ -306,28 +353,28 @@ export function ProgressPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80 sm:p-6">
+          <section className="rounded-2xl bg-white dark:bg-stone-900 p-5 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:p-6">
             <CardHeader title="Рост словаря" subtitle="Уникальные слова за всё время — накопительно." />
             <VocabularyChart vocabulary={data.vocabulary} />
           </section>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80 sm:p-6">
+            <section className="rounded-2xl bg-white dark:bg-stone-900 p-5 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:p-6">
               <CardHeader
                 title="Понятность текстов"
                 subtitle="Средняя доля знакомых слов в последних 10 дочитанных текстах с оценкой."
               />
               {data.comprehension.average_percent === null ? (
-                <p className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-4 py-4 text-sm leading-relaxed text-stone-500">
+                <p className="mt-4 rounded-xl border border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-800/50 px-4 py-4 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
                   Пока нет дочитанных текстов с оценкой понятности. Дочитай текст, когда в кармане уже есть
                   слова, — Kapsa посчитает долю знакомых слов.
                 </p>
               ) : (
                 <>
-                  <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight text-stone-900">
+                  <p className="mt-4 text-4xl font-semibold tabular-nums tracking-tight text-stone-900 dark:text-stone-100">
                     {Math.round(data.comprehension.average_percent)}%
                   </p>
-                  <p className="mt-1 text-sm text-stone-500">
+                  <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
                     по {data.comprehension.texts_count}{' '}
                     {pluralRu(
                       data.comprehension.texts_count,
@@ -336,7 +383,7 @@ export function ProgressPage() {
                       'дочитанным текстам',
                     )}
                   </p>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100">
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
                     <div
                       className="h-full rounded-full bg-emerald-500"
                       style={{
@@ -344,7 +391,7 @@ export function ProgressPage() {
                       }}
                     />
                   </div>
-                  <p className="mt-3 text-xs leading-relaxed text-stone-500">
+                  <p className="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
                     Знакомыми считаются слова из кармана и все слова, которые ты не открывал в этом
                     тексте; незнакомые — только открытые слова, которых нет в кармане.
                   </p>
@@ -352,24 +399,24 @@ export function ProgressPage() {
               )}
             </section>
 
-            <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80 sm:p-6">
+            <section className="rounded-2xl bg-white dark:bg-stone-900 p-5 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:p-6">
               <CardHeader
                 title="Слова-прилипалы"
                 subtitle="Переводились 3+ раза, но так и не попали в карман."
               />
               {data.sticky_words.length === 0 ? (
-                <p className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-4 py-4 text-sm leading-relaxed text-stone-500">
+                <p className="mt-4 rounded-xl border border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-800/50 px-4 py-4 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
                   Таких слов пока нет. Слова, которые переводятся трижды и чаще, но не добавлены в карман,
                   появятся здесь.
                 </p>
               ) : (
-                <ul className="mt-3 divide-y divide-stone-100">
+                <ul className="mt-3 divide-y divide-stone-100 dark:divide-stone-800">
                   {data.sticky_words.map((word) => (
                     <li key={word.lemma} className="flex items-center justify-between gap-3 py-2.5">
-                      <span className="min-w-0 break-words text-[15px] font-medium text-stone-900">
+                      <span className="min-w-0 break-words text-[15px] font-medium text-stone-900 dark:text-stone-100">
                         {word.lemma}
                       </span>
-                      <span className="shrink-0 text-right text-xs leading-relaxed text-stone-500">
+                      <span className="shrink-0 text-right text-xs leading-relaxed text-stone-500 dark:text-stone-400">
                         {word.lookups} {pluralRu(word.lookups, 'раз', 'раза', 'раз')}
                         <br />
                         последний: {formatDate(word.last_day)}
@@ -381,28 +428,28 @@ export function ProgressPage() {
             </section>
           </div>
 
-          <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200/80 sm:p-6">
+          <section className="rounded-2xl bg-white dark:bg-stone-900 p-5 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:p-6">
             <CardHeader
               title="История текстов"
               subtitle="Дочитанные тексты и их понятность. Нажми на текст, чтобы открыть его снова."
             />
             {data.history.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-4 py-4 text-sm leading-relaxed text-stone-500">
+              <p className="mt-4 rounded-xl border border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-800/50 px-4 py-4 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
                 Пока нет дочитанных текстов. Открой текст в читалке и нажми «Дочитал — в статистику» —
                 он появится здесь.
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-stone-100">
+              <ul className="mt-2 divide-y divide-stone-100 dark:divide-stone-800">
                 {data.history.map((item) => (
                   <li key={item.id}>
                     <button
                       type="button"
                       onClick={() => navigate(`reader/${item.id}`)}
-                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-stone-50"
+                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-stone-50 dark:hover:bg-stone-800/60"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-stone-900">{item.title}</span>
-                        <span className="mt-0.5 block text-xs text-stone-500">
+                        <span className="block truncate text-sm font-medium text-stone-900 dark:text-stone-100">{item.title}</span>
+                        <span className="mt-0.5 block text-xs text-stone-500 dark:text-stone-400">
                           {item.finished_at ? `дочитан ${formatDate(item.finished_at)}` : 'дочитан'}
                           {item.source ? ` · ${item.source}` : ''}
                           {item.word_count ? ` · ${formatWords(item.word_count)}` : ''}
@@ -410,11 +457,11 @@ export function ProgressPage() {
                       </span>
                       <span className="shrink-0">
                         {item.comprehension != null ? (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                          <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                             {Math.round(item.comprehension * 100)}% знакомых
                           </span>
                         ) : (
-                          <span className="text-xs text-stone-400">без оценки</span>
+                          <span className="text-xs text-stone-400 dark:text-stone-500">без оценки</span>
                         )}
                       </span>
                     </button>

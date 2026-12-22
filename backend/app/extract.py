@@ -10,7 +10,7 @@ import trafilatura
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36 Kapsa/1.1.0"
+    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36 Kapsa/1.1.1"
 )
 TIMEOUT = httpx.Timeout(30.0, connect=10.0)
 MIN_TEXT_LENGTH = 100

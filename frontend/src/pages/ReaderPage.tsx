@@ -79,7 +79,7 @@ function BackToLibrary() {
     <button
       type="button"
       onClick={() => navigate('library')}
-      className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 transition-colors hover:text-stone-900"
+      className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 dark:text-stone-400 transition-colors hover:text-stone-900 dark:hover:text-stone-100"
     >
       <ArrowLeft className="size-4" />К библиотеке
     </button>
@@ -438,8 +438,8 @@ export function ReaderPage({ id }: { id: string }) {
     return (
       <>
         <BackToLibrary />
-        <div className="rounded-2xl bg-white p-10 text-center text-sm text-stone-500 shadow-sm ring-1 ring-stone-200/80">
-          <LoaderCircle className="mx-auto mb-3 size-5 animate-spin text-[#11457e]" />
+        <div className="rounded-2xl bg-white dark:bg-stone-900 p-10 text-center text-sm text-stone-500 dark:text-stone-400 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800">
+          <LoaderCircle className="mx-auto mb-3 size-5 animate-spin text-[#11457e] dark:text-sky-300" />
           Открываю текст и готовлю разбор…
         </div>
       </>
@@ -451,11 +451,11 @@ export function ReaderPage({ id }: { id: string }) {
     return (
       <>
         <BackToLibrary />
-        <div className="rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-stone-200/80">
-          <p className="text-base font-medium text-stone-900">
+        <div className="rounded-2xl bg-white dark:bg-stone-900 p-8 text-center shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800">
+          <p className="text-base font-medium text-stone-900 dark:text-stone-100">
             {notFound ? 'Текст не найден' : 'Не удалось открыть текст'}
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-stone-500">
+          <p className="mt-1 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
             {loadError?.message}
             {notFound ? ' Возможно, он удалён из библиотеки.' : ''}
           </p>
@@ -464,7 +464,7 @@ export function ReaderPage({ id }: { id: string }) {
               <button
                 type="button"
                 onClick={() => setRetryTick((n) => n + 1)}
-                className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 transition-colors hover:bg-stone-50 dark:hover:bg-stone-800/60"
               >
                 Повторить
               </button>
@@ -472,7 +472,7 @@ export function ReaderPage({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => navigate('library')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#11457e] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#0d3764]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#11457e] dark:bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#0d3764] dark:hover:bg-sky-600"
             >
               К библиотеке
             </button>
@@ -493,23 +493,23 @@ export function ReaderPage({ id }: { id: string }) {
       </div>
 
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">{detail.title}</h1>
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-100 sm:text-3xl">{detail.title}</h1>
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-500 dark:text-stone-400">
           <span>{formatWords(detail.word_count)}</span>
           {detail.source && (
             <>
-              <span className="text-stone-300">·</span>
+              <span className="text-stone-300 dark:text-stone-600">·</span>
               <span>{detail.source}</span>
             </>
           )}
           {detail.url && (
             <>
-              <span className="text-stone-300">·</span>
+              <span className="text-stone-300 dark:text-stone-600">·</span>
               <a
                 href={detail.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#11457e] hover:underline"
+                className="text-[#11457e] dark:text-sky-300 hover:underline"
               >
                 открыть источник
               </a>
@@ -517,7 +517,7 @@ export function ReaderPage({ id }: { id: string }) {
           )}
           {finished && detail.finished_at && (
             <>
-              <span className="text-stone-300">·</span>
+              <span className="text-stone-300 dark:text-stone-600">·</span>
               <span>дочитан {formatDate(detail.finished_at)}</span>
             </>
           )}
@@ -537,8 +537,8 @@ export function ReaderPage({ id }: { id: string }) {
             className={[
               'inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50',
               textSpeaking
-                ? 'border-[#11457e]/30 bg-[#11457e]/10 text-[#11457e] hover:bg-[#11457e]/15'
-                : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50',
+                ? 'border-[#11457e]/30 dark:border-sky-500/40 bg-[#11457e]/10 dark:bg-sky-400/10 text-[#11457e] dark:text-sky-300 hover:bg-[#11457e]/15 dark:hover:bg-sky-500/15'
+                : 'border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800/60',
             ].join(' ')}
           >
             {textSpeaking ? (
@@ -548,39 +548,39 @@ export function ReaderPage({ id }: { id: string }) {
             )}
             {textSpeaking ? 'Остановить озвучку' : 'Озвучить текст'}
           </button>
-          <span className="text-xs text-stone-500">Клик по слову — перевод, морфология и озвучка.</span>
+          <span className="text-xs text-stone-500 dark:text-stone-400">Клик по слову — перевод, морфология и озвучка.</span>
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-500">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone-500 dark:text-stone-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="font-medium text-amber-700 underline decoration-amber-500 decoration-dotted decoration-2 underline-offset-[5px]">
+            <span className="font-medium text-amber-700 underline decoration-amber-500 decoration-dotted decoration-2 underline-offset-[5px] dark:text-amber-300 dark:decoration-amber-400">
               смотрел
             </span>
             — уже открывал
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="font-medium text-[#11457e] underline decoration-[#11457e] decoration-2 underline-offset-[5px]">
+            <span className="font-medium text-[#11457e] underline decoration-[#11457e] decoration-2 underline-offset-[5px] dark:text-sky-300 dark:decoration-sky-400">
               в кармане
             </span>
             — учу
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="font-medium text-emerald-700 underline decoration-emerald-600 decoration-2 underline-offset-[5px]">
+            <span className="font-medium text-emerald-700 underline decoration-emerald-600 decoration-2 underline-offset-[5px] dark:text-emerald-300 dark:decoration-emerald-400">
               знаю
             </span>
             — отметил знакомым
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="font-medium text-stone-700">незнакомое</span>— ещё не открывал
+            <span className="font-medium text-stone-700 dark:text-stone-300">незнакомое</span>— ещё не открывал
           </span>
         </div>
       </header>
 
-      <article className="rounded-2xl bg-white px-5 py-7 shadow-sm ring-1 ring-stone-200/80 sm:px-9 sm:py-10">
+      <article className="rounded-2xl bg-white dark:bg-stone-900 px-5 py-7 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:px-9 sm:py-10">
         <div
           ref={textRef}
           onMouseUp={() => window.setTimeout(readSelection, 0)}
           onKeyUp={() => window.setTimeout(readSelection, 0)}
-          className="select-text font-serif text-[19px] leading-[1.85] text-stone-800 sm:text-[20px]"
+          className="select-text font-serif text-[19px] leading-[1.85] text-stone-800 dark:text-stone-200 sm:text-[20px]"
         >
           {paragraphs.map((paragraph, pIndex) => (
             <p key={pIndex} className="mb-5 last:mb-0">
@@ -601,7 +601,7 @@ export function ReaderPage({ id }: { id: string }) {
                       onChangePocketStatus={handlePocketStatus}
                     />
                   ) : (
-                    <span className="text-stone-500">{token.form}</span>
+                    <span className="text-stone-500 dark:text-stone-400">{token.form}</span>
                   )}
                   {token.space ? ' ' : null}
                 </Fragment>
@@ -613,12 +613,12 @@ export function ReaderPage({ id }: { id: string }) {
 
       <section className="mt-8">
         {finished ? (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-emerald-50 px-5 py-4 ring-1 ring-emerald-200">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 px-5 py-4 ring-1 ring-emerald-200 dark:ring-emerald-900/70">
             <div className="flex items-start gap-3">
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" />
               <div>
-                <p className="text-sm font-semibold text-emerald-900">Текст дочитан</p>
-                <p className="mt-0.5 text-sm leading-relaxed text-emerald-800/80">
+                <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">Текст дочитан</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-emerald-800/80 dark:text-emerald-300/80">
                   {detail.finished_at ? `Отмечен ${formatDate(detail.finished_at)}. ` : ''}
                   Он уже в статистике и в библиотеке со статусом «прочитан».
                 </p>
@@ -627,17 +627,17 @@ export function ReaderPage({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => navigate('library')}
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 transition-colors hover:bg-emerald-100"
+              className="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-stone-900 px-3.5 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-900/70 transition-colors hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
             >
               В библиотеку
             </button>
           </div>
         ) : (
-          <div className="rounded-2xl bg-white px-5 py-5 shadow-sm ring-1 ring-stone-200/80 sm:px-6">
+          <div className="rounded-2xl bg-white dark:bg-stone-900 px-5 py-5 shadow-sm ring-1 ring-stone-200/80 dark:ring-stone-800 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-sm font-semibold text-stone-900">Дочитал до конца?</h2>
-                <p className="mt-1 text-sm leading-relaxed text-stone-500">
+                <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Дочитал до конца?</h2>
+                <p className="mt-1 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
                   Отметь текст — он попадёт в статистику и получит статус «прочитан». Понятность
                   посчитается по открытым словам: всё, что ты не смотрел и чего нет в кармане, считается
                   знакомым.
@@ -647,7 +647,7 @@ export function ReaderPage({ id }: { id: string }) {
                 type="button"
                 onClick={handleFinish}
                 disabled={finishing}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#11457e] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#0d3764] disabled:cursor-default disabled:opacity-70"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#11457e] dark:bg-sky-700 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#0d3764] dark:hover:bg-sky-600 disabled:cursor-default disabled:opacity-70"
               >
                 {finishing ? (
                   <LoaderCircle className="size-4 animate-spin" />
@@ -658,7 +658,7 @@ export function ReaderPage({ id }: { id: string }) {
               </button>
             </div>
             {finishError && (
-              <p role="alert" className="mt-3 text-sm text-red-600">
+              <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
                 {finishError}
               </p>
             )}
@@ -668,7 +668,7 @@ export function ReaderPage({ id }: { id: string }) {
 
       {selection && !phraseResult && (
         <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
-          <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl bg-stone-900 px-4 py-3 text-sm text-white shadow-2xl">
+          <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl bg-stone-900 px-4 py-3 text-sm text-white shadow-2xl dark:bg-stone-800 dark:ring-1 dark:ring-stone-700">
             <span className="hidden max-w-[16rem] truncate text-stone-300 sm:inline" title={selection}>
               «{selection}»
             </span>
@@ -742,29 +742,29 @@ export function ReaderPage({ id }: { id: string }) {
           onClick={closePhraseModal}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <h2 className="text-base font-semibold text-stone-900">Фраза</h2>
+              <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Фраза</h2>
               <button
                 type="button"
                 aria-label="Закрыть"
                 onClick={closePhraseModal}
-                className="grid size-8 shrink-0 place-items-center rounded-xl text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+                className="grid size-8 shrink-0 place-items-center rounded-xl text-stone-400 dark:text-stone-500 transition-colors hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-700 dark:hover:text-stone-200"
               >
                 <X className="size-[18px]" />
               </button>
             </div>
             <div className="mt-3 flex items-start justify-between gap-3">
-              <p className="min-w-0 font-serif text-lg leading-relaxed text-stone-800">«{phraseResult}»</p>
+              <p className="min-w-0 font-serif text-lg leading-relaxed text-stone-800 dark:text-stone-200">«{phraseResult}»</p>
               <button
                 type="button"
                 onClick={() => speakCzech(phraseResult, voiceURI)}
                 disabled={!canSpeak}
                 title={canSpeak ? 'Произнести фразу' : 'Озвучка недоступна в этом браузере'}
                 aria-label="Произнести фразу"
-                className="grid size-9 shrink-0 place-items-center rounded-xl bg-stone-100 text-stone-700 transition-colors hover:bg-stone-200 disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-9 shrink-0 place-items-center rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors hover:bg-stone-200 dark:hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Volume2 className="size-[18px]" />
               </button>
@@ -772,7 +772,7 @@ export function ReaderPage({ id }: { id: string }) {
 
             <div className="mt-4">
               {phraseState.kind === 'loading' && (
-                <div className="flex items-center gap-2 text-sm text-stone-500">
+                <div className="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
                   <LoaderCircle className="size-4 animate-spin" />
                   Перевожу фразу…
                 </div>
@@ -780,15 +780,15 @@ export function ReaderPage({ id }: { id: string }) {
 
               {phraseState.kind === 'ready' && (
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-stone-400">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-stone-400 dark:text-stone-500">
                     <Sparkles className="size-3.5" />
                     Перевод · LLM
                   </div>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-stone-900">
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-stone-900 dark:text-stone-100">
                     {phraseState.data.translation}
                   </p>
                   {phraseState.data.note && (
-                    <p className="mt-2 rounded-xl bg-stone-50 px-3 py-2 text-sm leading-relaxed text-stone-600 ring-1 ring-stone-200/70">
+                    <p className="mt-2 rounded-xl bg-stone-50 dark:bg-stone-800/60 px-3 py-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300 ring-1 ring-stone-200/70 dark:ring-stone-800">
                       {phraseState.data.note}
                     </p>
                   )}
@@ -796,13 +796,13 @@ export function ReaderPage({ id }: { id: string }) {
               )}
 
               {phraseState.kind === 'error' && (
-                <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/70 px-4 py-3">
-                  <p className="text-sm font-medium text-stone-700">Перевод недоступен</p>
-                  <p className="mt-1 text-xs leading-relaxed text-stone-500">{phraseState.message}</p>
+                <div className="rounded-xl border border-dashed border-stone-200 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-800/50 px-4 py-3">
+                  <p className="text-sm font-medium text-stone-700 dark:text-stone-300">Перевод недоступен</p>
+                  <p className="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">{phraseState.message}</p>
                   <button
                     type="button"
                     onClick={() => void requestPhraseTranslation(phraseResult)}
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#11457e] underline-offset-2 hover:underline"
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#11457e] dark:text-sky-300 underline-offset-2 hover:underline"
                   >
                     <RefreshCw className="size-3.5" />
                     Повторить
@@ -812,7 +812,7 @@ export function ReaderPage({ id }: { id: string }) {
             </div>
 
             {phrasePocketError && (
-              <p role="alert" className="mt-3 text-sm leading-relaxed text-red-600">
+              <p role="alert" className="mt-3 text-sm leading-relaxed text-red-600 dark:text-red-400">
                 {phrasePocketError}
               </p>
             )}
@@ -825,8 +825,8 @@ export function ReaderPage({ id }: { id: string }) {
                 className={[
                   'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-default disabled:opacity-60',
                   phrasePocketAdded
-                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                    : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50',
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-200 dark:ring-emerald-900/70'
+                    : 'border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800/60',
                 ].join(' ')}
               >
                 {phrasePocketBusy ? (
@@ -841,7 +841,7 @@ export function ReaderPage({ id }: { id: string }) {
               <button
                 type="button"
                 onClick={closePhraseModal}
-                className="inline-flex items-center rounded-xl bg-[#11457e] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#0d3764]"
+                className="inline-flex items-center rounded-xl bg-[#11457e] dark:bg-sky-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#0d3764] dark:hover:bg-sky-600"
               >
                 Понятно
               </button>

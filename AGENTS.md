@@ -20,13 +20,13 @@
 - Never edit `AGENTS.md` without asking (this update authorized 2026-12-22).
 - Never read `node_modules`, `package-lock.json`, `dist/`, `.git/`, `.env`; don't touch the user's `kapsa.db` outside normal app/script behavior.
 - Never run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`). Commit/tag only when the user asks.
-- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo `sylkapavel/kapsa-czech-language-reader`, branch `main`, latest release tag `v1.1.0`; later fixes may be uncommitted.
+- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo `sylkapavel/kapsa-czech-language-reader`, branch `main`, latest release tag `v1.1.1`; later fixes may be uncommitted.
 - Stop after 2–3 failed attempts to fix a build/type error, explain and ask. Before finishing, ensure no TS/syntax errors and no unused imports; remove dead code only if truly unused.
 
 ## Environment & Commands
 - Windows + PowerShell. Python 3.12: `%USERPROFILE%\.local\bin\python3.12.exe` (not in PATH); project venv `.venv` with fastapi, uvicorn, httpx, trafilatura, ufal.udpipe. Node v26/npm in `%USERPROFILE%\.local\nodejs` (not in PATH; prepend it in commands).
 - Backend: FastAPI + SQLite (`sqlite3`) + httpx + trafilatura + UDPipe 2 (`ufal.udpipe`, model `backend/data/czech-pdt-ud-2.5-191206.udpipe`). Model file is local, not in git.
-- Frontend: React + Vite + TypeScript + Tailwind v4; hash routing/`fetch`/small hooks only, no router/state/chart/UI kits. Built to `frontend/dist`, served by FastAPI; only localhost.
+- Frontend: React + Vite + TypeScript + Tailwind v4; hash routing/`fetch`/small hooks only, no router/state/chart/UI kits. Built to `frontend/dist`, served by FastAPI; only localhost. Dark theme: class `.dark` on `<html>`, custom `dark:` variant in `index.css`, toggle in sidebar/mobile header, saved in `localStorage` key `kapsa_theme`.
 - Run: `start.bat` (checks venv/model/node_modules, builds frontend if `dist` missing, starts uvicorn on 8000 and opens browser; optional `start.bat 8001`; `KAPSA_NO_BROWSER=1` skips browser). After frontend edits run `npm run build` (`tsc --noEmit` + vite).
 - Docker: `Dockerfile` (Node build stage + Python runtime, model fetched at build via `scripts/fetch_model.py`), `docker-compose.yml` (`name: kapsa`, port `127.0.0.1:8000`, volume `kapsa_kapsa-data` → `/data`), `start-docker.bat`. Container data: `/data/kapsa.db` + `/data/.env`.
 - Tests (backend): `.venv\Scripts\python.exe -m unittest discover -s backend\tests` (78 tests, stages 1–8; temp DBs via `KAPSA_DB_PATH`, stage 6–8 isolate env).
@@ -45,7 +45,7 @@ scripts/        import_freedict.py, seed_texts.py, recompute_comprehension.py
 ```
 
 ## Data & Domain Rules
-- All user data lives in SQLite `backend/data/kapsa.db` (`KAPSA_DB_PATH` overrides path). `localStorage` only for theme/font; progress never stored there.
+- All user data lives in SQLite `backend/data/kapsa.db` (`KAPSA_DB_PATH` overrides path). `localStorage` only for UI preferences (`kapsa_theme`; font size later); progress never stored there.
 - Tables: `texts` (title, content, url, source, topic, published_at, added_at, status `new`/`reading`/`finished`, finished_at, last_position, comprehension, word_count, unknown_count, analysis_json); `pocket_items` (kind `word`/`phrase`, text, lemma, translation, context, source_text_id, status `learning`/`known`, created_at, known_at, note); `events` (ts, day local `YYYY-MM-DD`, type, lemma, text_id, meta JSON); `lookups` (LLM cache: cache_key, kind, response_json, provider, model, tokens); `feed_cache` (key/value/fetched_at; also `discover:seen`); `settings`; `dictionary` (FreeDict headword/pos/senses_json).
 - Events: `word_lookup`, `phrase_translate`, `pocket_add`, `pocket_known`, `pocket_reopen`, `text_opened`, `text_finished`. Study day = at least one of `word_lookup`, `phrase_translate`, `pocket_add`, `pocket_known`, `text_finished` (`text_opened`/`pocket_reopen` don't count).
 - «Дочитан» = only explicit action; scroll gives only `last_position` %. On finish compute `comprehension`: **unfamiliar** = tokens whose lemma was looked up in this text (`word_lookup` with this `text_id`) and is not in pocket (any status); all other words are familiar (pocket words + not-looked-up words). Store `comprehension` (0..1) + `unknown_count`. Already finished texts keep stored values; `scripts/recompute_comprehension.py` recalculates them.
@@ -54,7 +54,7 @@ scripts/        import_freedict.py, seed_texts.py, recompute_comprehension.py
 - Dictionary: FreeDict ces-rus 2026.12.07 (~13,736 entries) in `backend/data/freedict/` (license `COPYING`), auto-imported when `dictionary` is empty; stress marks stripped, reflexive fallback (`dívat`→`dívat se`). Missing frequent words (`na`, `do`, `v`, `o`, `se`, …) are covered by LLM.
 - Starter texts: 3 texts in `backend/data/seed_texts.json`; auto-seeded only when library is empty; `scripts/seed_texts.py` adds missing ones to an existing library.
 
-## Features & Screens (v1.1.0)
+## Features & Screens (v1.1.1)
 Tabs: **Библиотека · Что почитать · Карман · Прогресс · Настройки**. Routes: `#/library`, `#/reader/<id>`, `#/discover`, `#/pocket`, `#/progress`, `#/settings`.
 - **Библиотека:** add paste / `.txt` / URL (trafilatura), list with status, `% незнакомых`, progress, delete. **Читалка:** click word → card (lemma, morphology, LLM context translation/other meanings/note, FreeDict, TTS, pocket controls); selection → translate/speak/add phrase; word statuses legend; whole-text TTS; finish button; phrase modal; pocket status sync.
 - **Карман:** words/phrases with translation, note, context, source link; search; filter «Все/Учу/Знаю»; status toggle; inline edit; delete confirm.
