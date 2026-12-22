@@ -1,116 +1,66 @@
 # AGENTS.md — Project Guidelines & Constraints
 
 ## Core Philosophy (Keep It Simple)
-- This is a lightweight language-learning web app. Always choose the simplest working solution.
-- NEVER over-engineer: do not introduce complex state managers, unnecessary abstractions, or enterprise patterns.
-- Modify only the files directly related to the current task. Do not refactor unrelated working code.
+- **Kapsa** — lightweight local web app for reactivating Czech. Choose the simplest working solution; no state managers, unnecessary abstractions or enterprise patterns.
+- Modify only files directly related to the task; don't refactor unrelated working code.
+- For each agreed stage/feature: finish with a short report (**✅ получилось / ⚠️ отличия / 🔍 что проверить / ➡️ что дальше**) and stop for feedback.
 
 ## Dependencies & Tech Stack
-- STRICTLY FORBIDDEN to install new npm packages (`npm install`, `yarn add`, `pnpm add`) without explicit user approval. Use existing libraries and native browser APIs first. Approved list is in «Agreed Stack & Dependencies» below — anything outside it needs a fresh approval.
-- For audio/pronunciation features, default to native browser `Web Speech API` unless instructed otherwise.
+- New npm packages (`npm install`, `yarn add`, `pnpm add`) are **strictly forbidden** without explicit user approval. Approved runtime: `react`, `react-dom`, `@radix-ui/react-popover`, `lucide-react`; dev: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite`. Anything else needs fresh approval.
+- New pip dependencies only when necessary; PDF/books support requires separate approval.
+- TTS/pronunciation: native browser Web Speech API (`cs-CZ`) only.
+- UI language: Russian. Code, filenames, tables, API: English.
 
 ## Language App Specifics
-- NEVER hardcode large vocabulary lists, grammar rules, or datasets inside UI components. Keep mock data minimal (max 5–10 items) in a dedicated mock file.
-- DO NOT alter `localStorage` keys or user progress data schemas without warning the user first.
+- Never hardcode large vocabularies, grammar rules or datasets in UI components; seed/mock data belongs in dedicated data files.
+- Do not alter `localStorage` keys or user progress data schemas/definitions without warning the user first.
 
 ## OpenCode & Terminal Rules
-- NEVER run long-running dev servers (e.g., `npm run dev`, `vite`) as they block the agent terminal. Use build or typecheck commands instead to verify code.
-- For debugging and checks the agent MAY start the app itself and open http://127.0.0.1:8000 (browser / HTTP requests), but ONLY after asking the user's explicit permission before each run (permission granted 2026-12-22). Stop the server after checking.
-- NEVER edit or rewrite AGENTS.md without asking the user first: propose the change and wait for approval.
-- NEVER read `node_modules`, `package-lock.json`, `dist/`, `.git/`, or `.env` files.
-- NEVER run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`).
+- Never run long-running dev servers (`npm run dev`, `vite`); verify via tests/build. A temporary test server for checks is allowed (user permission 2026-12-22): use `KAPSA_DB_PATH`/`KAPSA_ENV_PATH` temp files and port 8001, don't disturb the user's server on 8000, stop it after checking.
+- Never edit `AGENTS.md` without asking (this update authorized 2026-12-22).
+- Never read `node_modules`, `package-lock.json`, `dist/`, `.git/`, `.env`; don't touch the user's `kapsa.db` outside normal app/script behavior.
+- Never run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`). Commit/tag only when the user asks.
+- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo initialized, branch `main`, tag `v0.8.1` (`4a9d8c9`); later fixes may be uncommitted.
+- Stop after 2–3 failed attempts to fix a build/type error, explain and ask. Before finishing, ensure no TS/syntax errors and no unused imports; remove dead code only if truly unused.
 
-## Error Handling & Workflow
-- STOP immediately if a build, linter, or type error is not resolved after 2–3 attempts. Explain the issue concisely and ask the user for guidance.
-- Before finishing a task, ensure there are no TypeScript/syntax errors and no unused imports left behind.
+## Environment & Commands
+- Windows + PowerShell. Python 3.12: `%USERPROFILE%\.local\bin\python3.12.exe` (not in PATH); project venv `.venv` with fastapi, uvicorn, httpx, trafilatura, ufal.udpipe. Node v26/npm in `%USERPROFILE%\.local\nodejs` (not in PATH; prepend it in commands).
+- Backend: FastAPI + SQLite (`sqlite3`) + httpx + trafilatura + UDPipe 2 (`ufal.udpipe`, model `backend/data/czech-pdt-ud-2.5-191206.udpipe`). Model file is local, not in git.
+- Frontend: React + Vite + TypeScript + Tailwind v4; hash routing/`fetch`/small hooks only, no router/state/chart/UI kits. Built to `frontend/dist`, served by FastAPI; only localhost.
+- Run: `start.bat` (checks venv/model/node_modules, builds frontend if `dist` missing, starts uvicorn on 8000 and opens browser; optional `start.bat 8001`; `KAPSA_NO_BROWSER=1` skips browser). After frontend edits run `npm run build` (`tsc --noEmit` + vite).
+- Tests (backend): `.venv\Scripts\python.exe -m unittest discover -s backend\tests` (78 tests, stages 1–8; temp DBs via `KAPSA_DB_PATH`, stage 6–8 isolate env).
+- Scripts: `scripts/import_freedict.py`, `scripts/seed_texts.py`, `scripts/recompute_comprehension.py` (respect `KAPSA_DB_PATH`).
+- LLM: two adapters — Google Gemini and OpenAI-compatible. Providers: `gemini` (`gemini-2.5-flash`), `openai` (OpenRouter, `meta-llama/llama-3.3-70b-instruct:free`, `OPENAI_BASE_URL` override), `deepseek` (`deepseek-chat`, `DEEPSEEK_BASE_URL` override). Keys in root `.env` (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`) set via Settings; API returns only key-presence flags. Cache in `lookups`, usage counters from `lookups` (test connection not counted). Without key/network: morphology + offline dictionary work; cards show «недоступно + повторить». Prompts Russian, JSON answers, temperature 0.2.
+- TTS: Web Speech API `cs-CZ`, voice chosen in Settings (Edge recommended on Windows). Speaks words, selected phrases (bar + modal), whole text (chunked ~220 chars, stop button).
 
----
-
-# Project Context: Kapsa
-
-## What we are building
-
-- **Kapsa** («карман») — локальное веб-приложение для возвращения чешского языка после долгого перерыва.
-- **User:** русскоязычный; учил чешский ~6 лет назад, давно не говорил и не читал. Сейчас читает простые тексты: словарный запас узнаётся, но падежи, вид глагола и беглая речь забылись.
-- **Goal:** «всё под рукой» — читать чешские тексты с переводом по клику, собирать слова/фразы в личный карман, получать свежие статьи по выбранной теме, видеть прогресс.
-- **UI language:** русский. Код, имена файлов, таблиц и API — английские.
-
-## Agreed Stack & Dependencies
-
-**Environment (проверено 2026-12-22):**
-- Windows + PowerShell. `python`, `node`, `git`, `uv` не в PATH; интернет работает (pypi.org, github.com, python.org доступны); есть VS Code; из .NET — только runtime.
-- Python 3.12.16: `C:\Users\Pavel\.local\bin\python3.12.exe` (не в PATH). Venv проекта — `.venv` (создан на этапе 1: fastapi 0.168.4, uvicorn 0.58.0, httpx 0.29.0).
-- Node установлен на этапе 1 в `C:\Users\Pavel\.local\nodejs` (v26.15.1 LTS, npm 11.21.3), в системный PATH не добавлялся — `start.bat` и команды дописывают его сами.
-
-**Backend:** Python 3.12 + FastAPI + uvicorn + SQLite (stdlib `sqlite3`) + httpx + trafilatura + UDPipe 2 (pip `ufal.udpipe`, а если не встанет на Windows/3.12 — готовый бинарник UDPipe) с чешской моделью `cs_all`. Других pip-зависимостей без необходимости не добавлять.
-
-**Frontend:** React + Vite + TypeScript + Tailwind CSS v4 (`@tailwindcss/vite`). Без react-router (hash-роутинг руками), без TanStack Query, Redux/Zustand и других стейт-менеджеров, без shadcn CLI, без чарт- и UI-китов. Данные — обычный `fetch` + маленькие хуки. Иконки — lucide-react, поповер — @radix-ui/react-popover.
-
-**Approved npm packages (пользователь подтвердил 2026-12-22):**
-- runtime: `react`, `react-dom`, `@radix-ui/react-popover`, `lucide-react`
-- dev: `vite`, `@vitejs/plugin-react`, `typescript`, `@types/react`, `@types/react-dom`, `tailwindcss`, `@tailwindcss/vite`
-
-**Run:** фронтенд собирается в `frontend/dist`, FastAPI его раздаёт. `start.bat` при необходимости пересобирает фронт, запускает сервер и открывает `http://127.0.0.1:8000`. Только localhost.
-
-**Dev commands (из корня проекта):**
-- тесты бэкенда: `.venv\Scripts\python.exe -m unittest discover -s backend\tests`
-- сборка/проверка фронта (PowerShell): `$env:PATH="$env:USERPROFILE\.local\nodejs;$env:PATH"; cd frontend; npm run build` (это же делает `tsc --noEmit`)
-- `start.bat` пересобирает фронт только если `frontend\dist` отсутствует; после правок фронта пересобирать вручную (`npm run build`).
-
-**TTS / озвучка:** только Web Speech API (`cs-CZ`), выбор голоса в настройках. Никаких аудио-библиотек.
-
-**LLM:** ключа пока нет, план — бесплатный тариф (Google AI Studio / Gemini Flash, запасной — OpenRouter с бесплатными моделями). Два адаптера: OpenAI-совместимый и Google Gemini. Ключ хранится в локальном `.env` (агент его не читает), задаётся на странице «Настройки», там же кнопка «проверить связь». Все ответы кэшируются в SQLite. Без ключа или при недоступности сети работают морфология и офлайн-словарь, в карточке — «перевод недоступен, повторить». Промпты по-русски, ответы в JSON, низкая температура, модели класса mini/flash.
-
-**Repo layout (ориентир, не усложнять):**
+## Repo Layout
 ```
-AGENTS.md, start.bat, README.md
-backend/   app/ (FastAPI), data/ (kapsa.db, модели), tests/
-frontend/  src/, dist/ (сборка; не читать)
-scripts/   bootstrap, загрузка моделей, импорт словаря
+AGENTS.md  README.md  start.bat  .gitignore
+backend/app/    main.py api.py db.py morph.py extract.py dictionary.py llm.py seed.py discover.py feed_config.py progress.py
+backend/data/   kapsa.db & UDPipe model (local, ignored), freedict/ces-rus.tei + COPYING, seed_texts.json
+backend/tests/  test_smoke.py, test_stage2.py … test_stage8.py
+frontend/src/   pages/ components/ lib/ (api, tts, format, router, useHealth); frontend/dist ignored
+scripts/        import_freedict.py, seed_texts.py, recompute_comprehension.py
 ```
 
 ## Data & Domain Rules
+- All user data lives in SQLite `backend/data/kapsa.db` (`KAPSA_DB_PATH` overrides path). `localStorage` only for theme/font; progress never stored there.
+- Tables: `texts` (title, content, url, source, topic, published_at, added_at, status `new`/`reading`/`finished`, finished_at, last_position, comprehension, word_count, unknown_count, analysis_json); `pocket_items` (kind `word`/`phrase`, text, lemma, translation, context, source_text_id, status `learning`/`known`, created_at, known_at, note); `events` (ts, day local `YYYY-MM-DD`, type, lemma, text_id, meta JSON); `lookups` (LLM cache: cache_key, kind, response_json, provider, model, tokens); `feed_cache` (key/value/fetched_at; also `discover:seen`); `settings`; `dictionary` (FreeDict headword/pos/senses_json).
+- Events: `word_lookup`, `phrase_translate`, `pocket_add`, `pocket_known`, `pocket_reopen`, `text_opened`, `text_finished`. Study day = at least one of `word_lookup`, `phrase_translate`, `pocket_add`, `pocket_known`, `text_finished` (`text_opened`/`pocket_reopen` don't count).
+- «Дочитан» = only explicit action; scroll gives only `last_position` %. On finish compute `comprehension`: **unfamiliar** = tokens whose lemma was looked up in this text (`word_lookup` with this `text_id`) and is not in pocket (any status); all other words are familiar (pocket words + not-looked-up words). Store `comprehension` (0..1) + `unknown_count`. Already finished texts keep stored values; `scripts/recompute_comprehension.py` recalculates them.
+- «Знаю»: `pocket_items.status = known`; removing it sets `learning` + logs `pocket_reopen`. It disappears from current «знаю» but stays on the cumulative «когда-либо отмечено „знаю“» curve (`pocket_known` events). UI labels must not confuse current vs ever-known.
+- Morphology: UDPipe 2 (`czech-pdt` model) stores Russian-labeled analysis in `texts.analysis_json` and reader tokens; known flaw `výletě`→`výleta`, aspect fallback map for frequent verbs.
+- Dictionary: FreeDict ces-rus 2026.12.07 (~13,736 entries) in `backend/data/freedict/` (license `COPYING`), auto-imported when `dictionary` is empty; stress marks stripped, reflexive fallback (`dívat`→`dívat se`). Missing frequent words (`na`, `do`, `v`, `o`, `se`, …) are covered by LLM.
+- Starter texts: 3 texts in `backend/data/seed_texts.json`; auto-seeded only when library is empty; `scripts/seed_texts.py` adds missing ones to an existing library.
 
-- Все пользовательские данные (тексты, карман, события, кэш переводов, настройки) — в SQLite `backend/data/kapsa.db`. В `localStorage` — только тема/размер шрифта; прогресс туда не пишем.
-- **Таблицы (план):**
-  - `texts`: id, title, content, url, source, topic, published_at, added_at, status (`new` / `reading` / `finished`), finished_at, last_position, comprehension (доля знакомых слов на момент дочитывания).
-  - `pocket_items`: id, kind (`word` / `phrase`), text, lemma, translation, context (предложение-источник), source_text_id, status (`learning` / `known`), created_at, known_at, note.
-  - `events`: id, ts, day (YYYY-MM-DD, локальная дата), type, lemma, text_id, meta (JSON). Типы: `word_lookup`, `phrase_translate`, `pocket_add`, `pocket_known`, `pocket_reopen`, `text_opened`, `text_finished`.
-  - `lookups` (кэш LLM по слову/фразе + контексту), `feed_cache`, `settings`.
-- События пишутся с этапа 2, чтобы статистика этапа 8 сразу наполнилась историей.
-- **Определения:** «дочитан» — только по явному действию (кнопка «Дочитал — в статистику» в конце текста или отметка в библиотеке); позиция прокрутки даёт лишь «прочитано на N%». День занятий = есть хотя бы одно учебное событие (`word_lookup`, `phrase_translate`, `pocket_add`, `pocket_known`, `text_finished`). Снятие «знаю» убирает слово из текущего «знаю», но в кривой «когда-либо выучено» оставляет; подписи в UI не должны путать эти две вещи.
-- **Морфология:** UDPipe 2 офлайн даёт лемму и UD-признаки (Case, Gender, Number, Aspect, Tense, Person, VerbForm, …) → переводим в русские подписи. Разбор текста сохраняется в БД.
-- **Офлайн-словарь:** FreeDict Czech → Russian (~13,7 тыс. слов, версия 2026.12.07) импортируется в SQLite; дополняется личным кэшем LLM. (Есть также Russian → Czech ~13,95 тыс. — пригодится для письма в будущем.)
-- **Знакомые слова:** лемма в `pocket_items` со статусом `known` или добавленная в карман считается знакомой (для % незнакомых и «понятности»).
+## Features & Screens (v0.8.1)
+Tabs: **Библиотека · Что почитать · Карман · Прогресс · Настройки**. Routes: `#/library`, `#/reader/<id>`, `#/discover`, `#/pocket`, `#/progress`, `#/settings`.
+- **Библиотека:** add paste / `.txt` / URL (trafilatura), list with status, `% незнакомых`, progress, delete. **Читалка:** click word → card (lemma, morphology, LLM context translation/other meanings/note, FreeDict, TTS, pocket controls); selection → translate/speak/add phrase; word statuses legend; whole-text TTS; finish button; phrase modal; pocket status sync.
+- **Карман:** words/phrases with translation, note, context, source link; search; filter «Все/Учу/Знаю»; status toggle; inline edit; delete confirm.
+- **Настройки:** server/DB status; LLM provider/model/key, save, «Проверить связь», delete key, request/token counters; TTS voice.
+- **Что почитать:** 6 topics (Новости, Культура, Наука и техника, Спорт, Экономика, Компьютерные игры); 3 fresh articles from distinct sources; card = source, date, title, excerpt, «≈ N слов · M незнакомых» (unknown only by pocket lemmas — separate from finished-text comprehension); «Другие варианты»; choosing saves to library and opens reader. Shown (`feed_cache` `discover:seen`) and saved URLs (canonical `url_key`) are never offered again. Config in `feed_config.py` (not UI); feed cache 45 min, article cache 6 h; failed/paid/short articles skipped silently; RSS/Atom parser handles declared encoding (`windows-1250`). Original candidates (ČT24, iRozhlas, Seznam Zprávy, Novinky, Aktuálně, iDNES, Games/Zing/Hrej/Indian-tv, Google News) are unreachable/unusable from this machine → working alternatives are configured.
+- **Прогресс:** `GET /api/progress`. Summary (finished total + last 7 days; pocket words/known; unique looked-up lemmas; current/best streak; study days), 12 calendar-week heatmap (CSS grid), comprehension average over last 10 finished texts with a stored estimate, vocabulary curves (SVG cumulative unique words ever `pocket_add` / ever `pocket_known`), sticky words (`word_lookup` ≥3, never `pocket_add`, not currently in pocket), history of last 20 finished texts. All local.
 
-## Features & Screens (v1)
-
-Вкладки: **Библиотека · Что почитать · Карман · Прогресс · Настройки**. Hash-маршруты: `#/library`, `#/reader/<id>`, `#/discover`, `#/pocket`, `#/progress`, `#/settings`.
-
-- **Библиотека:** добавить текст (вставить, `.txt`, ссылка через trafilatura), список текстов, % незнакомых слов, статус/прогресс, удалить.
-- **Читалка:** текст по словам. Клик → карточка: лемма, морфология по-русски, перевод по контексту + другие значения, короткая заметка об употреблении, озвучка, «В карман». Выделение → «Перевести фразу/предложение» + «В карман». Статусы слов: незнакомое / смотрел / в кармане / знаю. В конце текста — «Дочитал — в статистику».
-- **Карман:** слова и фразы с переводом и контекстом, поиск, статусы «учу / знаю», правка перевода/заметки, удаление.
-- **Настройки:** провайдер/ключ/модель LLM, «проверить связь», голос, счётчик запросов/токенов.
-- **Что почитать:** чипсы тем → 3 свежие статьи из разных источников; карточка: источник, время, заголовок + анонс, «≈ N слов · M незнакомых» (считается офлайн через UDPipe по леммам из кармана/«знаю»); кнопка «Другие варианты»; выбор → статья сохраняется в библиотеку и открывается в читалке. Уже прочитанные, добавленные и показанные ранее не предлагаются; дедуп по URL.
-  - Темы: **Новости, Культура, Наука и техника, Спорт, Экономика, Компьютерные игры**.
-  - Кандидаты источников: ČT24, iRozhlas, Seznam Zprávy, Novinky, Aktuálně; для игр — Games.cz, Zing.cz, Indian-tv.cz, Hrej.cz. Точные RSS-адреса проверить на этапе 7.
-  - Конфиг «тема → ленты» — отдельный файл бэкенда, не в UI. RSS: `httpx` + stdlib `xml.etree` (без новых зависимостей), кэш 30–60 мин. Текст статьи: trafilatura; платное/не извлеклось — молча заменяем следующим кандидатом. Вежливо: обычный User-Agent, кэш, немного запросов.
-  - ⚠️ Доступ к чешским сайтам с этого компьютера медленный/нестабильный (пробы 2026-12-22: ČT24, Seznam Zprávy, Novinky, Aktuálně — таймауты или сброс соединения; iRozhlas за 45 с отдал HTML вместо RSS). Этап 7 начинать с проверки доступности лент; если не работает — подключать альтернативы (другие сайты, Google News RSS по теме и т.п.) и честно писать в отбивке.
-- **Прогресс:** сводка (дочитано текстов всего/за неделю, слов в кармане / из них «знаю», уникальных слов переведено, серия дней); тепловая карта активности за 12 недель (CSS grid, без чарт-библиотек); «понятность текстов» — средний % знакомых слов в последних 5–10 дочитанных; рост словаря — накопительная кривая уникальных слов, когда-либо добавленных в карман / «знаю» (SVG); история текстов; «слова-прилипалы» — переводились 3+ раза, но так и не в кармане. Всё локально, без телеметрии.
-
-## Work Plan — этапы 1–8 (строго по одному)
-
-После **каждого** этапа — короткая отбивка: **✅ получилось / ⚠️ не получилось или отличия / 🔍 что проверить (конкретные шаги) / ➡️ что дальше**, затем остановка и ожидание «дальше» или замечаний. Не забегать вперёд.
-
-1. **Каркас.** venv, FastAPI, SQLite со всеми таблицами, React + Vite + TS + Tailwind, `start.bat`. Проверка: запуск → Kapsa, 5 вкладок, сервер на связи, БД создана.
-2. **Тексты и читалка.** Добавление текста, UDPipe-разбор, карточка (лемма, морфология, озвучка), выделение фразы, события пишутся. Проверка: `jdeme` → `jít`, 1 л. мн. ч., несов. вид.
-3. **Офлайн-словарь.** Импорт FreeDict, перевод из словаря в карточке.
-4. **LLM.** Настройки провайдера/ключа, перевод слова по контексту + заметка, перевод фраз, кэш.
-5. **Карман.** Сохранение, список, поиск, статусы, правка, удаление; статусы в читалке.
-6. **Полировка ядра.** Ошибки/пустые состояния, README, 2–3 стартовых текста отдельным сидом, тесты, надёжный `start.bat`.
-7. **«Что почитать».** Начать с проверки доступности лент; темы, 3 карточки, сложность, «другие варианты», выбор → в библиотеку.
-8. **«Прогресс».** Сводка, тепловая карта, понятность, рост словаря, история, «слова-прилипалы».
-
-## Out of Scope (v2+)
-
-Тренажёр повторения (SRS по карману), письмо с исправлениями, справочник грамматики, телефон/Telegram, экспорт в Anki, диагностика уровня. Не начинать без явного запроса.
+## Out of Scope / Next Ideas
+- v2+ not to start without explicit request: SRS trainer, writing with corrections, grammar reference, phone/Telegram, Anki export, level diagnostics.
+- «Книги» (PDF upload + search across legal Czech book sources) was discussed but **not approved/implemented**; needs a separate plan and likely a new PDF pip dependency (PyMuPDF/pypdf).

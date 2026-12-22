@@ -148,10 +148,6 @@ export function createText(payload: CreateTextPayload): Promise<TextSummary> {
   return apiRequest<TextSummary>('/api/texts', { method: 'POST', body: payload })
 }
 
-export function getText(id: number): Promise<TextDetail> {
-  return apiRequest<TextDetail>(`/api/texts/${id}`)
-}
-
 export function openText(id: number): Promise<TextDetail> {
   return apiRequest<TextDetail>(`/api/texts/${id}/open`, { method: 'POST' })
 }

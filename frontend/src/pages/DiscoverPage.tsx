@@ -42,7 +42,6 @@ export function DiscoverPage() {
   useEffect(() => {
     let cancelled = false
     setTopicsError(null)
-    if (topics === null) setTopics(null)
     getDiscoverTopics()
       .then((data) => {
         if (cancelled) return

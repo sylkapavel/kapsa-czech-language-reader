@@ -315,7 +315,11 @@ def _load_article(candidate: dict[str, Any]) -> dict[str, Any] | None:
         article = fetch_article_data(url)
     except Exception:  # noqa: BLE001 - unreachable / paywalled / not an article -> skip silently
         stale = read_cache(cache_key, None)
-        return stale if isinstance(stale, dict) and stale.get("content") else None
+        if isinstance(stale, dict) and stale.get("content"):
+            if not stale.get("excerpt"):
+                stale["excerpt"] = _make_excerpt(str(stale["content"]), 220)
+            return stale
+        return None
 
     content = str(article.get("content") or "").strip()
     if len(content) < MIN_ARTICLE_CHARS:

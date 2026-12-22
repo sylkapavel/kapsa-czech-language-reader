@@ -120,11 +120,6 @@ def import_tei(conn: sqlite3.Connection, path: Path = DICT_SOURCE) -> int:
     return len(entries)
 
 
-def dictionary_count() -> int:
-    with db.get_conn() as conn:
-        return int(conn.execute("SELECT COUNT(*) FROM dictionary").fetchone()[0])
-
-
 def ensure_imported() -> int:
     """Import the bundled dictionary once, when the table is empty."""
     if not DICT_SOURCE.is_file():

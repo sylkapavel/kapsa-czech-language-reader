@@ -267,7 +267,8 @@ function LlmCard() {
     setStatus(null)
     try {
       const next = await clearLlmKey(provider)
-      applySettings(next)
+      // Keep the form's selected provider/model so clearing a key doesn't discard unsaved choices.
+      setSettings(next)
       setStatus('API-ключ удалён из .env.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось удалить API-ключ.')
