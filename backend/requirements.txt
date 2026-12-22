@@ -1,0 +1,5 @@
+fastapi>=0.168
+uvicorn>=0.58
+httpx>=0.29
+trafilatura>=2.4
+ufal.udpipe>=1.4
