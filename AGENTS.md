@@ -20,7 +20,7 @@
 - Never edit `AGENTS.md` without asking (this update authorized 2026-12-22).
 - Never read `node_modules`, `package-lock.json`, `dist/`, `.git/`, `.env`; don't touch the user's `kapsa.db` outside normal app/script behavior.
 - Never run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`). Commit/tag only when the user asks.
-- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo `sylkapavel/kapsa-czech-language-reader`, branch `main`, latest release tag `v1.0.1`; later fixes may be uncommitted.
+- Git: `C:\Program Files\Git\cmd\git.exe` (added to User PATH; agent shells may need the full path). Repo `sylkapavel/kapsa-czech-language-reader`, branch `main`, latest release tag `v1.1.0`; later fixes may be uncommitted.
 - Stop after 2–3 failed attempts to fix a build/type error, explain and ask. Before finishing, ensure no TS/syntax errors and no unused imports; remove dead code only if truly unused.
 
 ## Environment & Commands
@@ -28,14 +28,15 @@
 - Backend: FastAPI + SQLite (`sqlite3`) + httpx + trafilatura + UDPipe 2 (`ufal.udpipe`, model `backend/data/czech-pdt-ud-2.5-191206.udpipe`). Model file is local, not in git.
 - Frontend: React + Vite + TypeScript + Tailwind v4; hash routing/`fetch`/small hooks only, no router/state/chart/UI kits. Built to `frontend/dist`, served by FastAPI; only localhost.
 - Run: `start.bat` (checks venv/model/node_modules, builds frontend if `dist` missing, starts uvicorn on 8000 and opens browser; optional `start.bat 8001`; `KAPSA_NO_BROWSER=1` skips browser). After frontend edits run `npm run build` (`tsc --noEmit` + vite).
+- Docker: `Dockerfile` (Node build stage + Python runtime, model fetched at build via `scripts/fetch_model.py`), `docker-compose.yml` (`name: kapsa`, port `127.0.0.1:8000`, volume `kapsa_kapsa-data` → `/data`), `start-docker.bat`. Container data: `/data/kapsa.db` + `/data/.env`.
 - Tests (backend): `.venv\Scripts\python.exe -m unittest discover -s backend\tests` (78 tests, stages 1–8; temp DBs via `KAPSA_DB_PATH`, stage 6–8 isolate env).
-- Scripts: `scripts/import_freedict.py`, `scripts/seed_texts.py`, `scripts/recompute_comprehension.py` (respect `KAPSA_DB_PATH`).
+- Scripts: `scripts/fetch_model.py`, `scripts/import_freedict.py`, `scripts/seed_texts.py`, `scripts/recompute_comprehension.py` (respect `KAPSA_DB_PATH`).
 - LLM: two adapters — Google Gemini and OpenAI-compatible. Providers: `gemini` (`gemini-2.5-flash`), `openai` (OpenRouter, `meta-llama/llama-3.3-70b-instruct:free`, `OPENAI_BASE_URL` override), `deepseek` (`deepseek-chat`, `DEEPSEEK_BASE_URL` override). Keys in root `.env` (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`) set via Settings; API returns only key-presence flags. Cache in `lookups`, usage counters from `lookups` (test connection not counted). Without key/network: morphology + offline dictionary work; cards show «недоступно + повторить». Prompts Russian, JSON answers, temperature 0.2.
 - TTS: Web Speech API `cs-CZ`, voice chosen in Settings (Edge recommended on Windows). Speaks words, selected phrases (bar + modal), whole text (chunked ~220 chars, stop button).
 
 ## Repo Layout
 ```
-AGENTS.md  README.md  start.bat  .gitignore
+AGENTS.md  README.md  start.bat  Dockerfile  docker-compose.yml  .dockerignore  .gitignore
 backend/app/    main.py api.py db.py morph.py extract.py dictionary.py llm.py seed.py discover.py feed_config.py progress.py
 backend/data/   kapsa.db & UDPipe model (local, ignored), freedict/ces-rus.tei + COPYING, seed_texts.json
 backend/tests/  test_smoke.py, test_stage2.py … test_stage8.py
@@ -53,7 +54,7 @@ scripts/        import_freedict.py, seed_texts.py, recompute_comprehension.py
 - Dictionary: FreeDict ces-rus 2026.12.07 (~13,736 entries) in `backend/data/freedict/` (license `COPYING`), auto-imported when `dictionary` is empty; stress marks stripped, reflexive fallback (`dívat`→`dívat se`). Missing frequent words (`na`, `do`, `v`, `o`, `se`, …) are covered by LLM.
 - Starter texts: 3 texts in `backend/data/seed_texts.json`; auto-seeded only when library is empty; `scripts/seed_texts.py` adds missing ones to an existing library.
 
-## Features & Screens (v1.0.1)
+## Features & Screens (v1.1.0)
 Tabs: **Библиотека · Что почитать · Карман · Прогресс · Настройки**. Routes: `#/library`, `#/reader/<id>`, `#/discover`, `#/pocket`, `#/progress`, `#/settings`.
 - **Библиотека:** add paste / `.txt` / URL (trafilatura), list with status, `% незнакомых`, progress, delete. **Читалка:** click word → card (lemma, morphology, LLM context translation/other meanings/note, FreeDict, TTS, pocket controls); selection → translate/speak/add phrase; word statuses legend; whole-text TTS; finish button; phrase modal; pocket status sync.
 - **Карман:** words/phrases with translation, note, context, source link; search; filter «Все/Учу/Знаю»; status toggle; inline edit; delete confirm.
